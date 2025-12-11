@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="work.extension.mapper">
+
+    <!-- 확장자 목록 조회 -->
+    <select id="selectExtensionList" resultType="work.extension.domain.ExtensionVO">
+        SELECT EXT_NAME AS extName
+			 , EXT_TYPE AS extType
+			 , USE_YN   AS useYn
+		  FROM TB_FILE_EXT
+		 <where>
+		 	<if test="extName != null and extName != ''">
+	            AND EXT_NAME = #{extName}
+	        </if>
+	        <if test="extType != null and extType != ''">
+	            AND EXT_TYPE = #{extType}
+	        </if>
+	        <if test="useYn != null and useYn != ''">
+	            AND USE_YN = #{useYn}
+	        </if>
+	    </where>
+		 ORDER BY EXT_NAME
+    </select>
+    
+    <!-- 중복 체크 -->
+    <select id="selectExtensionCount" parameterType="work.extension.domain.ExtensionVO" resultType="int">
+        SELECT COUNT(1)
+          FROM TB_FILE_EXT
+         <where>
+	        <if test="extName != null and extName != ''">
+	            AND EXT_NAME = #{extName}
+	        </if>
+	        <if test="extType != null and extType != ''">
+	            AND EXT_TYPE = #{extType}
+	        </if>
+	    </where>
+    </select>
+
+    <!-- ✅ 확장자 사용 여부 수정 -->
+    <update id="updateExtensionUseYn" parameterType="work.extension.domain.ExtensionVO">
+        UPDATE TB_FILE_EXT
+           SET USE_YN = #{useYn}
+         WHERE EXT_TYPE = 'F'
+           AND EXT_NAME = #{extName}
+    </update>
+
+    <!-- 커스텀 확장자 INSERT -->
+    <insert id="insertCustomExtension" parameterType="work.extension.domain.ExtensionVO">
+        INSERT INTO TB_FILE_EXT (
+              EXT_NAME
+            , EXT_TYPE
+            , USE_YN
+        ) VALUES (
+              #{extName}
+            , #{extType}
+            , #{useYn}
+        )
+    </insert>
+
+    <!-- ✅ 확장자 삭제 -->
+    <delete id="deleteCustomExtension" parameterType="work.extension.domain.ExtensionVO">
+        DELETE FROM TB_FILE_EXT
+         WHERE EXT_TYPE = 'C'
+           AND EXT_NAME = #{extName}
+    </delete>
+
+</mapper>
